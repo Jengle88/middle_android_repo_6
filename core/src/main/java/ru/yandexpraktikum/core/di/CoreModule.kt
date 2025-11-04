@@ -1,0 +1,44 @@
+package ru.yandexpraktikum.core.di
+
+import android.content.Context
+import androidx.room.Room
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import ru.yandexpraktikum.core.data.db.NoteDatabase
+import ru.yandexpraktikum.core.data.repository.NotesRepositoryImpl
+import ru.yandexpraktikum.core.domain.repository.NotesRepository
+import javax.inject.Singleton
+
+private const val DATABASE_NAME = "note_database"
+
+@Module
+@InstallIn(SingletonComponent::class)
+interface CoreModule {
+
+    @Singleton
+    @Binds
+    fun bindNotesRepository(
+        notesRepository: NotesRepositoryImpl
+    ): NotesRepository
+
+    companion object {
+
+        @Singleton
+        @Provides
+        fun provideNoteDao(noteDatabase: NoteDatabase) = noteDatabase.noteDao()
+
+        @Singleton
+        @Provides
+        fun provideNoteDatabase(@ApplicationContext context: Context): NoteDatabase {
+            return Room.databaseBuilder(
+                context.applicationContext,
+                NoteDatabase::class.java,
+                DATABASE_NAME
+            ).build()
+        }
+    }
+}
